@@ -32,7 +32,7 @@ add_executable(${PROJECT_NAME}_node
   src/main.cpp
   src/servo/servo_controller.cpp
   src/servo/servo_gpio.cpp
-  # src/settings/servo_params.cpp
+  src/settings/servo_params.cpp
 )
 
 ament_target_dependencies(${PROJECT_NAME}_node 

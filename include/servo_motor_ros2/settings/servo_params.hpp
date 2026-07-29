@@ -5,9 +5,9 @@
 #include <std_cout/std_cout.hpp>
 #include "servo_motor_ros2/servo/servo_controller.hpp"
 
-class ServoParams {
+class ServoParams : public rclcpp::Node {
 public:
-    ServoParams(std::shared_ptr<ServoController> servoControllerNode);
+    ServoParams();
 
 
 public:
