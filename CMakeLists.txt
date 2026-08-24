@@ -11,8 +11,10 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rclcpp_action REQUIRED)
 find_package(std_cout REQUIRED)
 find_package(std_msgs REQUIRED)
+find_package(pan_tilt_interfaces REQUIRED)
 
 # find_path(WIRINGPI_INCLUDE_DIRS 
 #   NAMES wiringPi.h
@@ -39,6 +41,26 @@ ament_target_dependencies(${PROJECT_NAME}_node
   std_msgs
   ament_index_cpp
 )
+
+### TODO: add executable
+# add_executable(pan_tilt_action_server
+#   # not yet
+# )
+
+### TODO: need a executable name after add_executable() done
+# ament_target_dependencies(pan_tilt_action_server
+#   rclcpp
+#   rclcpp_action
+#   pan_tilt_interfaces
+# )
+
+install(TARGETS
+  ${PROJECT_NAME}_node 
+  ### TODO: add 
+  # pan_tilt_action_server
+  DESTINATION lib/${PROJECT_NAME}
+)
+
 
 # Check if we are compiling on the Single Board Computer (ARM) or PC (x86_64)
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64")
