@@ -15,6 +15,16 @@ using PanTilt = pan_tilt_interfaces::action::PanTilt;
 class PanTiltActionServer : public rclcpp::Node {
 public:
     PanTiltActionServer();
+
+    rclcpp_action::GoalResponse handleGoal(const rclcpp_action::GoalUUID &,
+                                                            std::shared_ptr<const PanTilt::Goal> goal);
+
+    rclcpp_action::CancelResponse handleCancel(const std::shared_ptr<rclcpp_action::ServerGoalHandle<PanTilt>>);
+
+    void handleAccepted(const std::shared_ptr<rclcpp_action::ServerGoalHandle<PanTilt>> goal_handle);
+    void executeLoop(const std::shared_ptr<rclcpp_action::ServerGoalHandle<PanTilt>> goal_handle);
+
+    void writeServoPwm(double pan_deg, double tilt_deg);
     
 
 private:
@@ -30,6 +40,6 @@ private:
     double m_max_deg_per_sec;
     double m_watchdog_timeout;
     
-}
+};
 
 #endif // PAN_TILT_ACTION_SERVER_HPP

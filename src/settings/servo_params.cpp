@@ -24,12 +24,13 @@ ServoParams::ServoParams() : Node("servo_params_node") {
     this->declare_parameter<double>("max_deg_per_sec", 60.0);   // how fast it ramps
     this->declare_parameter<double>("watchdog_timeout_sec", 0.5); // stop if goal not refreshed
 
-    pan_min_ = this->get_parameter("pan_min_deg").as_double();
-    pan_max_ = this->get_parameter("pan_max_deg").as_double();
-    tilt_min_ = this->get_parameter("tilt_min_deg").as_double();
-    tilt_max_ = this->get_parameter("tilt_max_deg").as_double();
-    max_deg_per_sec_ = this->get_parameter("max_deg_per_sec").as_double();
-    watchdog_timeout_ = this->get_parameter("watchdog_timeout_sec").as_double();
+    /// TODO: member variable or struct
+    // pan_min_ = this->get_parameter("pan_min_deg").as_double();
+    // pan_max_ = this->get_parameter("pan_max_deg").as_double();
+    // tilt_min_ = this->get_parameter("tilt_min_deg").as_double();
+    // tilt_max_ = this->get_parameter("tilt_max_deg").as_double();
+    // max_deg_per_sec_ = this->get_parameter("max_deg_per_sec").as_double();
+    // watchdog_timeout_ = this->get_parameter("watchdog_timeout_sec").as_double();
 
     
 }

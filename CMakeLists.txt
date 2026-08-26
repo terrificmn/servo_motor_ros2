@@ -43,16 +43,16 @@ ament_target_dependencies(${PROJECT_NAME}_node
 )
 
 ### TODO: add executable
-# add_executable(pan_tilt_action_server
-#   # not yet
-# )
+add_executable(pan_tilt_action_server
+  src/action_server/pan_tilt_action_server.cpp
+)
 
 ### TODO: need a executable name after add_executable() done
-# ament_target_dependencies(pan_tilt_action_server
-#   rclcpp
-#   rclcpp_action
-#   pan_tilt_interfaces
-# )
+ament_target_dependencies(pan_tilt_action_server
+  rclcpp
+  rclcpp_action
+  pan_tilt_interfaces
+)
 
 install(TARGETS
   ${PROJECT_NAME}_node 

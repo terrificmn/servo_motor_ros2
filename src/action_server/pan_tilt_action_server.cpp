@@ -20,25 +20,25 @@ rclcpp_action::GoalResponse PanTiltActionServer::handleGoal(const rclcpp_action:
     return rclcpp_action::GoalResponse::ACCEPT_AND_EXECUTE;
 }
 
-rclcpp_action::CancelResponse PanTiltActionServer::handleCancel(const std::shared_ptr<GoalHandlePanTilt>) {
+rclcpp_action::CancelResponse PanTiltActionServer::handleCancel(const std::shared_ptr<rclcpp_action::ServerGoalHandle<PanTilt>>) {
     return rclcpp_action::CancelResponse::ACCEPT;
 }
 
-void PanTiltActionServer::handleAccepted(const std::shared_ptr<GoalHandlePanTilt> goal_handle) {
-    std::lock_guard<std::mutex> lock(mutex_);
+void PanTiltActionServer::handleAccepted(const std::shared_ptr<rclcpp_action::ServerGoalHandle<PanTilt>> goal_handle) {
+    std::lock_guard<std::mutex> lock(action_mutex);
 
     // A new goal arriving means the old one is superseded (preempted).
     // rclcpp_action does NOT auto-abort the previous goal for you - do it explicitly.
-    if (active_goal_ && active_goal_->is_active()) {
+    if (this->active_goal && this->active_goal->is_active()) {
       auto result = std::make_shared<PanTilt::Result>();
-      result->final_pan_angle = pan_angle_;
-      result->final_tilt_angle = tilt_angle_;
+      result->final_pan_angle = m_pan_angle;
+      result->final_tilt_angle = m_tilt_angle;
       result->stop_reason = "preempted";
-      active_goal_->abort(result);
+      this->active_goal->abort(result);
     }
 
-    active_goal_ = goal_handle;
-    last_goal_time_ = this->now();
+    this->active_goal = goal_handle;
+    this->last_goal_time = this->now();
 
     // Kick off (or restart) the control loop thread for this goal
     std::thread{std::bind(&PanTiltActionServer::executeLoop, this, goal_handle)}.detach();
@@ -46,7 +46,7 @@ void PanTiltActionServer::handleAccepted(const std::shared_ptr<GoalHandlePanTilt
 
   // ---- Control loop: ramps position while goal is active, self-stops via watchdog ----
 
-void PanTiltActionServer::executeLoop(const std::shared_ptr<GoalHandlePanTilt> goal_handle) {
+void PanTiltActionServer::executeLoop(const std::shared_ptr<rclcpp_action::ServerGoalHandle<PanTilt>> goal_handle) {
     const auto goal = goal_handle->get_goal();
     const double pan_speed = std::clamp(goal->pan_speed, -1.0, 1.0);
     const double tilt_speed = std::clamp(goal->tilt_speed, -1.0, 1.0);
@@ -56,17 +56,17 @@ void PanTiltActionServer::executeLoop(const std::shared_ptr<GoalHandlePanTilt> g
     const double dt = 1.0 / 20.0;
 
     {
-      std::lock_guard<std::mutex> lock(mutex_);
-      last_goal_time_ = this->now();
+      std::lock_guard<std::mutex> lock(action_mutex);
+      this->last_goal_time = this->now();
     }
 
     while (rclcpp::ok()) {
       if (goal_handle->is_canceling()) {
         auto result = std::make_shared<PanTilt::Result>();
         {
-          std::lock_guard<std::mutex> lock(mutex_);
-          result->final_pan_angle = pan_angle_;
-          result->final_tilt_angle = tilt_angle_;
+          std::lock_guard<std::mutex> lock(action_mutex);
+          result->final_pan_angle = m_pan_angle;
+          result->final_tilt_angle = m_tilt_angle;
         }
         result->stop_reason = "canceled";
         goal_handle->canceled(result);
@@ -76,8 +76,8 @@ void PanTiltActionServer::executeLoop(const std::shared_ptr<GoalHandlePanTilt> g
       // If this goal handle is no longer the active one, it's been preempted -
       // handleAccepted() already aborted it, so just exit quietly.
       {
-        std::lock_guard<std::mutex> lock(mutex_);
-        if (active_goal_ != goal_handle) {
+        std::lock_guard<std::mutex> lock(action_mutex);
+        if (this->active_goal != goal_handle) {
           return;
         }
       }
@@ -86,15 +86,15 @@ void PanTiltActionServer::executeLoop(const std::shared_ptr<GoalHandlePanTilt> g
       // recently, e.g. button released and no explicit cancel arrived), stop.
       double since_last_goal;
       {
-        std::lock_guard<std::mutex> lock(mutex_);
-        since_last_goal = (this->now() - last_goal_time_).seconds();
+        std::lock_guard<std::mutex> lock(action_mutex);
+        since_last_goal = (this->now() - this->last_goal_time).seconds();
       }
-      if (since_last_goal > watchdog_timeout_) {
+      if (since_last_goal > m_watchdog_timeout) {
         auto result = std::make_shared<PanTilt::Result>();
         {
-          std::lock_guard<std::mutex> lock(mutex_);
-          result->final_pan_angle = pan_angle_;
-          result->final_tilt_angle = tilt_angle_;
+          std::lock_guard<std::mutex> lock(action_mutex);
+          result->final_pan_angle = m_pan_angle;
+          result->final_tilt_angle = m_tilt_angle;
         }
         result->stop_reason = "watchdog_timeout";
         goal_handle->succeed(result);
@@ -104,13 +104,13 @@ void PanTiltActionServer::executeLoop(const std::shared_ptr<GoalHandlePanTilt> g
 
       // ---- Ramp position and write to hardware ----
       {
-        std::lock_guard<std::mutex> lock(mutex_);
-        pan_angle_ = std::clamp(pan_angle_ + pan_speed * max_deg_per_sec_ * dt, pan_min_, pan_max_);
-        tilt_angle_ = std::clamp(tilt_angle_ + tilt_speed * max_deg_per_sec_ * dt, tilt_min_, tilt_max_);
-        this->writeServoPwm(pan_angle_, tilt_angle_);
+        std::lock_guard<std::mutex> lock(action_mutex);
+        m_pan_angle = std::clamp(m_pan_angle + pan_speed * m_max_deg_per_sec * dt, m_pan_min, m_pan_max);
+        m_tilt_angle = std::clamp(m_tilt_angle + tilt_speed * m_max_deg_per_sec * dt, m_tilt_min, m_tilt_max);
+        this->writeServoPwm(m_pan_angle, m_tilt_angle);
 
-        feedback->current_pan_angle = pan_angle_;
-        feedback->current_tilt_angle = tilt_angle_;
+        feedback->current_pan_angle = m_pan_angle;
+        feedback->current_tilt_angle = m_tilt_angle;
       }
       goal_handle->publish_feedback(feedback);
 
