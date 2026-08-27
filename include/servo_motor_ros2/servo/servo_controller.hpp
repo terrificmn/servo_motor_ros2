@@ -11,8 +11,8 @@
 class ServoController : public rclcpp::Node {
 public:
     ServoController();
-    void servoControlCb(const std_msgs::msg::Int16MultiArray& msg);
-    void cameraStatusCb(const std_msgs::msg::Int16& cma_msg);
+    void servoControlCb(const std_msgs::msg::Int16MultiArray & msg);
+    void cameraStatusCb(const std_msgs::msg::Int16 & cma_msg);
 
 private:
     rclcpp::Subscription<std_msgs::msg::Int16MultiArray>::SharedPtr sub_servo_controll;

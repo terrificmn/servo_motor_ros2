@@ -16,7 +16,7 @@ find_package(std_cout REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(pan_tilt_interfaces REQUIRED)
 
-# find_path(WIRINGPI_INCLUDE_DIRS 
+# find_path(WIRINGPI_INCLUDE_DIRS
 #   NAMES wiringPi.h
 #   # PATHS /usr/local/share/gpio_lib_c_rk3399
 #    PATHS /usr/local/include /usr/include
@@ -30,34 +30,38 @@ include_directories(
   include
 )
 
-add_executable(${PROJECT_NAME}_node 
+add_executable(${PROJECT_NAME}_node
   src/main.cpp
   src/servo/servo_controller.cpp
   src/servo/servo_gpio.cpp
   src/settings/servo_params.cpp
+  src/pan_tilt_controller.cpp
 )
 
-ament_target_dependencies(${PROJECT_NAME}_node 
+ament_target_dependencies(${PROJECT_NAME}_node
+  rclcpp
+  rclcpp_action
   std_msgs
+  pan_tilt_interfaces
   ament_index_cpp
 )
 
-### TODO: add executable
-add_executable(pan_tilt_action_server
-  src/action_server/pan_tilt_action_server.cpp
-)
-
-### TODO: need a executable name after add_executable() done
-ament_target_dependencies(pan_tilt_action_server
-  rclcpp
-  rclcpp_action
-  pan_tilt_interfaces
-)
+### Legacy pan_tilt_action_server had no main() and failed to link.
+### New code uses PanTiltController (src/pan_tilt_controller.cpp) inside ${PROJECT_NAME}_node.
+### Keeping the legacy source for reference but not building it:
+# add_executable(pan_tilt_action_server
+#   src/action_server/pan_tilt_action_server.cpp
+#   src/settings/servo_params.cpp
+# )
+# ament_target_dependencies(pan_tilt_action_server
+#   rclcpp
+#   rclcpp_action
+#   pan_tilt_interfaces
+#   std_cout
+# )
 
 install(TARGETS
-  ${PROJECT_NAME}_node 
-  ### TODO: add 
-  # pan_tilt_action_server
+  ${PROJECT_NAME}_node
   DESTINATION lib/${PROJECT_NAME}
 )
 
@@ -67,19 +71,19 @@ if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64")
   message(STATUS "Building on x86_64 PC: Mocking WiringPi hardware calls.")
   # Define a macro so your C++ code knows it is running on a PC
   target_compile_definitions(${PROJECT_NAME}_node PRIVATE SIMULATE_HARDWARE)
-  
+
   target_include_directories(${PROJECT_NAME}_node PRIVATE
     ${STD_COUT_INCLUDE_DIR}
   )
 
-  target_link_libraries(${PROJECT_NAME}_node 
+  target_link_libraries(${PROJECT_NAME}_node
     rclcpp::rclcpp
     ${STD_COUT_LIBRARIES}
   )
 
 else()
 
-  find_path(WIRINGPI_INCLUDE_DIRS 
+  find_path(WIRINGPI_INCLUDE_DIRS
     NAMES wiringPi.h
     # PATHS /usr/local/share/gpio_lib_c_rk3399
     PATHS /usr/local/include /usr/include
@@ -94,7 +98,7 @@ else()
     # wiringPi
   )
 
-  target_link_libraries(${PROJECT_NAME}_node 
+  target_link_libraries(${PROJECT_NAME}_node
     rclcpp::rclcpp
     ${STD_COUT_LIBRARIES}
     # wiringPi
@@ -111,7 +115,7 @@ install(TARGETS
 # install(DIRECTORY include/
 #   DESTINATION include/
 # )
-# install(DIRECTORY config launch 
+# install(DIRECTORY config launch
 #   DESTINATION share/${PROJECT_NAME}
 # )
 
@@ -125,7 +129,12 @@ if(BUILD_TESTING)
   # comment the line when this package is in a git repo and when
   # a copyright and license is added to all source files
   set(ament_cmake_cpplint_FOUND TRUE)
+  # Use 4-space indent (repo local uncrustify.cfg) instead of default 2-space
+  # ament_code_style_0_78.cfg: exclude default uncrustify and add custom one
+  list(APPEND AMENT_LINT_AUTO_EXCLUDE ament_cmake_uncrustify)
   ament_lint_auto_find_test_dependencies()
+  find_package(ament_cmake_uncrustify REQUIRED)
+  ament_uncrustify(CONFIG_FILE "${CMAKE_CURRENT_SOURCE_DIR}/uncrustify.cfg")
 endif()
 
 ament_package()

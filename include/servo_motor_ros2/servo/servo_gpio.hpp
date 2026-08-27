@@ -28,11 +28,9 @@ public:
     int getLastPwmValue();
     bool moveServo();
 
-
-
 protected:
     int last_pwm_value = 330; //default
-    
+
 private:
     int m_which_motor;
 
@@ -45,7 +43,7 @@ private:
     int servo_pin_this;
 
     StdCout m_sc;
-    
+
 };
 
 #endif //SERVO_GPIO_HPP

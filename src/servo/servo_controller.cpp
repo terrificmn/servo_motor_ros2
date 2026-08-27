@@ -16,16 +16,16 @@ ServoController::ServoController() : Node("servo_controller_node"), servoGpioHor
 }
 
 
-void ServoController::servoControlCb(const std_msgs::msg::Int16MultiArray& msg) {
+void ServoController::servoControlCb(const std_msgs::msg::Int16MultiArray & msg) {
     int size = msg.data.size();
     // index 0 의 value 로 type 확인
     int type = msg.data[0];
     int direction = msg.data[1];
     bool result = false;
-    
+
     m_sc.info("array size:", size);
     m_sc.info("servo_msg first index- type:", type);
-    
+
     if(size > 2) {
         m_sc.error("size exceded - size:", size);
         return;
@@ -56,14 +56,14 @@ void ServoController::servoControlCb(const std_msgs::msg::Int16MultiArray& msg) 
         }
 
     } else {
-        RCLCPP_ERROR(this->get_logger(), "type -", type, "Not allowed.");
+        RCLCPP_ERROR(this->get_logger(), "type %d Not allowed.", type);
     }
-    // result false는 수행하는 것 없음    
+    // result false는 수행하는 것 없음
 }
 
-void ServoController::cameraStatusCb(const std_msgs::msg::Int16& cam_msg) {
+void ServoController::cameraStatusCb(const std_msgs::msg::Int16 & cam_msg) {
     ///?????
-    
+
     if(cam_msg.data == 0) { // stopped
         this->servoGpioHorizontal.setLastPwmValue();
         this->servoGpioHorizontal.directSetValue(100);

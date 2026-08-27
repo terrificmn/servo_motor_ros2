@@ -1,13 +1,10 @@
-servo_params_nodes:
+pan_tilt_controller:
   ros__parameters:
-    servo:
-      vertical_init_pwm_value: 320
-      horizontal_init_pwm_value: 330
-
-    action:
-      pan_min_deg: -90.0
-      pan_max_deg: 90.0
-      tilt_min_deg: -45.0
-      tilt_max_deg: 45.0
-      max_deg_per_sec: 60.0 # how fast it ramps
-      watchdog_timeout_sec: 0.5 #stop if goal not refreshed
+    vertical_init_pwm_value: 320
+    horizontal_init_pwm_value: 330
+    pan_min_deg: -90.0
+    pan_max_deg: 90.0
+    tilt_min_deg: -45.0
+    tilt_max_deg: 45.0
+    max_deg_per_sec: 60.0 # how fast it ramps
+    watchdog_timeout_sec: 0.5 #stop if goal not refreshed
