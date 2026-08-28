@@ -71,7 +71,7 @@ bool ServoGpio::moveServo() {
     pwmWrite(this->servo_pin_this, this->pwm_value);
     // ROS_WARN("seleted pin number: %d, Real pwmWrite executed,,, pwm_value: %d", this->servo_pin_this, this->pwm_value);
 
-    delay(500);
+    delay(100);
 
 #else
     m_sc.info("simulating moveServo(), servo_pin_this:", this->servo_pin_this, "pwm_value:",

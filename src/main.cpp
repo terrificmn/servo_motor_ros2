@@ -1,6 +1,6 @@
 #include <rclcpp/rclcpp.hpp>
 #include <std_cout/std_cout.hpp>
-#include "servo_motor_ros2/pan_tilt_controller.hpp"
+#include "servo_motor_ros2/servo/pan_tilt_controller.hpp"
 
 int main(int argc, char *argv[]) {
     rclcpp::init(argc, argv);

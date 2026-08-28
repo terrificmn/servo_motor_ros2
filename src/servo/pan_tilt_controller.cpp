@@ -1,4 +1,4 @@
-#include "servo_motor_ros2/pan_tilt_controller.hpp"
+#include "servo_motor_ros2/servo/pan_tilt_controller.hpp"
 #include <cmath>
 
 PanTiltController::PanTiltController(): Node("pan_tilt_controller"),
@@ -11,12 +11,12 @@ PanTiltController::PanTiltController(): Node("pan_tilt_controller"),
     servo_params_ = std::make_unique<ServoParams>(*this);
 
     // Initialize hardware to params (consistent with original ServoParams intent)
-    if (servo_params_->horizontal_init_pwm_value != 0) {
-        servoGpioHorizontal.directSetValue(servo_params_->horizontal_init_pwm_value);
+    if (servo_params_->m_horizontal_init_pwm_value != 0) {
+        servoGpioHorizontal.directSetValue(servo_params_->m_horizontal_init_pwm_value);
         servoGpioHorizontal.moveServo();
     }
-    if (servo_params_->vertical_init_pwm_value != 0) {
-        servoGpioVertical.directSetValue(servo_params_->vertical_init_pwm_value);
+    if (servo_params_->m_vertical_init_pwm_value != 0) {
+        servoGpioVertical.directSetValue(servo_params_->m_vertical_init_pwm_value);
         servoGpioVertical.moveServo();
     }
 

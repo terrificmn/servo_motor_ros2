@@ -9,10 +9,9 @@ public:
     explicit ServoParams(rclcpp::Node & node);
 
     // servo init pwm (from original ServoParams)
-    int vertical_init_pwm_value{0};
-    int horizontal_init_pwm_value{0};
+    int m_vertical_init_pwm_value{0};
+    int m_horizontal_init_pwm_value{0};
 
-    // moved from PanTiltActionServer (see action_server/pan_tilt_action_server.hpp:37-41)
     double m_pan_angle{0.0};
     double m_tilt_angle{0.0};
     double m_pan_min{-90.0};

@@ -16,26 +16,15 @@ find_package(std_cout REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(pan_tilt_interfaces REQUIRED)
 
-# find_path(WIRINGPI_INCLUDE_DIRS
-#   NAMES wiringPi.h
-#   # PATHS /usr/local/share/gpio_lib_c_rk3399
-#    PATHS /usr/local/include /usr/include
-# )
-# # set(WIRINGPI_LIBRARIES /usr/local/share/gpio_lib_c_rk3399/wiringPi.h)
-# find_library(WIRINGPI_LIBRARIES NAMES wiringPi
-#   PATHS /usr/local/lib /usr/lib
-# )
-
 include_directories(
   include
 )
 
 add_executable(${PROJECT_NAME}_node
   src/main.cpp
-  src/servo/servo_controller.cpp
+  src/servo/pan_tilt_controller.cpp
   src/servo/servo_gpio.cpp
   src/settings/servo_params.cpp
-  src/pan_tilt_controller.cpp
 )
 
 ament_target_dependencies(${PROJECT_NAME}_node
@@ -45,26 +34,6 @@ ament_target_dependencies(${PROJECT_NAME}_node
   pan_tilt_interfaces
   ament_index_cpp
 )
-
-### Legacy pan_tilt_action_server had no main() and failed to link.
-### New code uses PanTiltController (src/pan_tilt_controller.cpp) inside ${PROJECT_NAME}_node.
-### Keeping the legacy source for reference but not building it:
-# add_executable(pan_tilt_action_server
-#   src/action_server/pan_tilt_action_server.cpp
-#   src/settings/servo_params.cpp
-# )
-# ament_target_dependencies(pan_tilt_action_server
-#   rclcpp
-#   rclcpp_action
-#   pan_tilt_interfaces
-#   std_cout
-# )
-
-install(TARGETS
-  ${PROJECT_NAME}_node
-  DESTINATION lib/${PROJECT_NAME}
-)
-
 
 # Check if we are compiling on the Single Board Computer (ARM) or PC (x86_64)
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64")
@@ -112,11 +81,12 @@ install(TARGETS
   RUNTIME DESTINATION lib/${PROJECT_NAME}
 )
 
+install(DIRECTORY params launch 
+  DESTINATION share/${PROJECT_NAME}
+)
+
 # install(DIRECTORY include/
 #   DESTINATION include/
-# )
-# install(DIRECTORY config launch
-#   DESTINATION share/${PROJECT_NAME}
 # )
 
 
