@@ -14,7 +14,7 @@ def generate_launch_description():
     pan_tilt_node = Node(
         package=package_name,
         executable='servo_motor_ros2_node',
-        name='servo_motor_ros2_node',
+        name='pan_tilt_controller', ## IMPORANT -> the same node name rclcpp::Node is initialized 
         output='screen',
         parameters=[yaml_config_path] ## it automatically binds a YAML config
     )

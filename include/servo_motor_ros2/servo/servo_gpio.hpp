@@ -22,7 +22,7 @@ public:
     ServoGpio(int which_motor_);
     ~ServoGpio();
 
-    bool adjustPwmValue(int direction);
+    bool adjustPwmValue(int direction, const int& pwm_min_value, const int& pwm_max_value);
     void directSetValue(int value_);
     void setLastPwmValue();
     int getLastPwmValue();
@@ -36,10 +36,8 @@ private:
 
     const int SERVO_SIDE_TO_SIDE_PIN = 146;   /// pin 32
     const int SERVO_UPDONW_PIN = 150; // pin 33  150
-    const int MIN_LIMIT = 90;
-    const int MAX_LIMIT = 660;
     const int ONE_MOVEMENT = 20;
-    int pwm_value = MAX_LIMIT / 2;
+    int pwm_value = 330;
     int servo_pin_this;
 
     StdCout m_sc;

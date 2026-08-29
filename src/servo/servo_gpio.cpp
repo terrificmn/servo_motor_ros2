@@ -18,12 +18,12 @@ ServoGpio::ServoGpio(int which_motor_) : m_which_motor(which_motor_) {
 ServoGpio::~ServoGpio() {}
 
 
-bool ServoGpio::adjustPwmValue(int direction) {
+bool ServoGpio::adjustPwmValue(int direction, const int& pwm_min_value, const int& pwm_max_value) {
     // make pwm_value by direction
 
     //reset
     if(direction == Movement::RESET_MOVEMENT) {
-        this->pwm_value = this->MAX_LIMIT / 2;
+        this->pwm_value = static_cast<int>(pwm_max_value / 2);
         return true;
     }
 
@@ -32,19 +32,19 @@ bool ServoGpio::adjustPwmValue(int direction) {
     } else if(direction == Movement::ADD_MOVEMENT) {
         this->pwm_value += this->ONE_MOVEMENT;
     } else if(direction == Movement::RESET_MOVEMENT) {
-        this->pwm_value = MAX_LIMIT / 2;
+        this->pwm_value = static_cast<int>(pwm_max_value / 2);
     } else {
-        // ROS_ERROR("Wrong value!");
+        m_sc.error("Wrong value!: help- 0: reset, -1: substract_movement, 1: add_movement");
         return false;
     }
 
     // limitation of mim / max
-    if(this->pwm_value < this->MIN_LIMIT) {
-        // ROS_ERROR("minimum limit has been reached!");
+    if(this->pwm_value < pwm_min_value) {
+        m_sc.warn("Minimum limit has been reached!");
         this->pwm_value += ONE_MOVEMENT; // restore the data right before
         return false;
-    } else if(this->pwm_value > this->MAX_LIMIT) {
-        // ROS_ERROR("maximum limit has been reached!");
+    } else if(this->pwm_value > pwm_max_value) {
+        m_sc.warn("Maximum limit has been reached!");
         this->pwm_value -= ONE_MOVEMENT;
         return false;
     }
@@ -74,8 +74,7 @@ bool ServoGpio::moveServo() {
     delay(100);
 
 #else
-    m_sc.info("simulating moveServo(), servo_pin_this:", this->servo_pin_this, "pwm_value:",
-    this->pwm_value);
+    m_sc.info("simulating moveServo(), servo_pin_this:", this->servo_pin_this, "pwm_value:", this->pwm_value);
 #endif
 
     return true;

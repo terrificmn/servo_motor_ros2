@@ -1,7 +1,9 @@
-pan_tilt_controller:
+/pan_tilt_controller:
   ros__parameters:
     vertical_init_pwm_value: 320
     horizontal_init_pwm_value: 330
+    pwm_min: 90 
+    pwm_max: 660
     pan_min_deg: -90.0
     pan_max_deg: 90.0
     tilt_min_deg: -45.0

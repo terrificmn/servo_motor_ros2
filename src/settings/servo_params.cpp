@@ -5,6 +5,8 @@ ServoParams::ServoParams(rclcpp::Node & node) : node_(node) {
 
     node_.declare_parameter<int>("vertical_init_pwm_value", 0);
     node_.declare_parameter<int>("horizontal_init_pwm_value", 0);
+    node_.declare_parameter<int>("pwm_min", 0);
+    node_.declare_parameter<int>("pwm_max", 0);
 
     node_.declare_parameter<double>("pan_min_deg", -90.0);
     node_.declare_parameter<double>("pan_max_deg", 90.0);
@@ -15,7 +17,9 @@ ServoParams::ServoParams(rclcpp::Node & node) : node_(node) {
 
     m_vertical_init_pwm_value = node_.get_parameter("vertical_init_pwm_value").as_int();
     m_horizontal_init_pwm_value = node_.get_parameter("horizontal_init_pwm_value").as_int();
-
+    m_pwm_min = node_.get_parameter("pwm_min").as_int();
+    m_pwm_max = node_.get_parameter("pwm_max").as_int();
+    
     m_pan_min = node_.get_parameter("pan_min_deg").as_double();
     m_pan_max = node_.get_parameter("pan_max_deg").as_double();
     m_tilt_min = node_.get_parameter("tilt_min_deg").as_double();
@@ -25,6 +29,7 @@ ServoParams::ServoParams(rclcpp::Node & node) : node_(node) {
 
     m_sc.info(" vertical_init_pwm_value:", m_vertical_init_pwm_value, "\n",
                 "horizontal_init_pwm_value:", m_horizontal_init_pwm_value, "\n",
+                "pwm_min:", m_pwm_min, ", pwm_max:", m_pwm_max, "\n",
                 "pan_min:", m_pan_min, ", pan_max:", m_pan_max, "\n",
                 "tilt_min:", m_tilt_min, ", tilt_max:", m_tilt_max, "\n",
                 "max_deg_per_sec:", m_max_deg_per_sec, "\n",

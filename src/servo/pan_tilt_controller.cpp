@@ -53,21 +53,18 @@ PanTiltController::PanTiltController(): Node("pan_tilt_controller"),
 
 // ---- Action callbacks (from pan_tilt_action_server.cpp) ----
 
-rclcpp_action::GoalResponse PanTiltController::handleGoal(
-    const rclcpp_action::GoalUUID &,
-    std::shared_ptr<const PanTilt::Goal> goal) {
+rclcpp_action::GoalResponse PanTiltController::handleGoal(const rclcpp_action::GoalUUID &,
+                                                            std::shared_ptr<const PanTilt::Goal> goal) {
     // Just sanity-clamp speeds; always accept - new goals are meant to preempt old ones
     (void)goal;
     return rclcpp_action::GoalResponse::ACCEPT_AND_EXECUTE;
 }
 
-rclcpp_action::CancelResponse PanTiltController::handleCancel(
-    const std::shared_ptr<rclcpp_action::ServerGoalHandle<PanTilt>>) {
+rclcpp_action::CancelResponse PanTiltController::handleCancel(const std::shared_ptr<rclcpp_action::ServerGoalHandle<PanTilt>>) {
     return rclcpp_action::CancelResponse::ACCEPT;
 }
 
-void PanTiltController::handleAccepted(
-    const std::shared_ptr<rclcpp_action::ServerGoalHandle<PanTilt>> goal_handle) {
+void PanTiltController::handleAccepted(const std::shared_ptr<rclcpp_action::ServerGoalHandle<PanTilt>> goal_handle) {
     std::lock_guard<std::mutex> lock(action_mutex_);
 
     // A new goal arriving means the old one is superseded (preempted).
@@ -88,9 +85,7 @@ void PanTiltController::handleAccepted(
 }
 
 // ---- Control loop: ramps position while goal is active, self-stops via watchdog ----
-
-void PanTiltController::executeLoop(
-    const std::shared_ptr<rclcpp_action::ServerGoalHandle<PanTilt>> goal_handle) {
+void PanTiltController::executeLoop(const std::shared_ptr<rclcpp_action::ServerGoalHandle<PanTilt>> goal_handle) {
     const auto goal = goal_handle->get_goal();
     const double pan_speed = std::clamp(static_cast<double>(goal->pan_speed), -1.0, 1.0);
     const double tilt_speed = std::clamp(static_cast<double>(goal->tilt_speed), -1.0, 1.0);
@@ -169,8 +164,9 @@ void PanTiltController::executeLoop(
 int PanTiltController::angleToPwm(double angle_deg, double min_deg, double max_deg) {
     // Linear map angle [min_deg, max_deg] -> PWM [90, 660] (see servo_gpio.hpp:41-42)
     // Clamp input, then interpolate. Center 330 corresponds to 0 deg when range symmetric.
-    constexpr int PWM_MIN = 90;
-    constexpr int PWM_MAX = 660;
+    int PWM_MIN = this->servo_params_->m_pwm_min;
+    int PWM_MAX = this->servo_params_->m_pwm_max;
+    
     if (max_deg <= min_deg) {
         return (PWM_MIN + PWM_MAX) / 2;
     }
@@ -205,8 +201,10 @@ void PanTiltController::servoControlCb(const std_msgs::msg::Int16MultiArray & ms
     int type = msg.data[0];
     int direction = msg.data[1];
     bool result = false;
+    const int& pwm_min = this->servo_params_->m_pwm_min;
+    const int& pwm_max = this->servo_params_->m_pwm_max;
 
-    m_sc.info("array size:", size);
+    // m_sc.info("array size:", size);
     m_sc.info("servo_msg first index- type:", type);
 
     if(size > 2) {
@@ -216,10 +214,10 @@ void PanTiltController::servoControlCb(const std_msgs::msg::Int16MultiArray & ms
 
     if(type == MotorPos::UP_N_DOWN) {
         // instance 1
-        // ROS_INFO("UP_N_DOWN... received data... : %d", direction);
+        m_sc.info("UP_N_DOWN... received data...", direction);
         {
             std::lock_guard<std::mutex> lock(servo_mutex_);
-            result = this->servoGpioVertical.adjustPwmValue(direction);
+            result = this->servoGpioVertical.adjustPwmValue(direction, pwm_min, pwm_max);
             if(result) {
                 this->servoGpioVertical.moveServo();
             }
@@ -227,10 +225,10 @@ void PanTiltController::servoControlCb(const std_msgs::msg::Int16MultiArray & ms
 
     } else if(type == MotorPos::SIDE_TO_SIDE) {
         // instance 2
-        // ROS_INFO("SIDE_TO_SIDE... received data... : %d", direction);
+        m_sc.info("SIDE_TO_SIDE... received data...", direction);
         {
             std::lock_guard<std::mutex> lock(servo_mutex_);
-            result = this->servoGpioHorizontal.adjustPwmValue(direction);
+            result = this->servoGpioHorizontal.adjustPwmValue(direction, pwm_min, pwm_max);
             if(result) {
                 this->servoGpioHorizontal.moveServo();
             }
@@ -238,8 +236,8 @@ void PanTiltController::servoControlCb(const std_msgs::msg::Int16MultiArray & ms
 
     } else if(type == MotorPos::RESET) {
         std::lock_guard<std::mutex> lock(servo_mutex_);
-        result = this->servoGpioHorizontal.adjustPwmValue(direction); //편의상 하나의 instance(모터)만 체크
-        bool result_vertical = this->servoGpioVertical.adjustPwmValue(direction);
+        result = this->servoGpioHorizontal.adjustPwmValue(direction, pwm_min, pwm_max); //편의상 하나의 instance(모터)만 체크
+        bool result_vertical = this->servoGpioVertical.adjustPwmValue(direction, pwm_min, pwm_max);
         if(result && result_vertical) {
             this->servoGpioHorizontal.moveServo();
             this->servoGpioVertical.moveServo();
