@@ -251,17 +251,18 @@ void PanTiltController::servoControlCb(const std_msgs::msg::Int16MultiArray & ms
 
 void PanTiltController::cameraStatusCb(const std_msgs::msg::Int16 & cam_msg) {
     ///?????
+    ///TODO: status 정리 필요함;, camera쪽 publish 에서는 500ms 마다 퍼블리쉬 함 (시작 시)
 
     std::lock_guard<std::mutex> lock(servo_mutex_);
     if(cam_msg.data == 0) { // stopped
-        this->servoGpioHorizontal.setLastPwmValue();
-        this->servoGpioHorizontal.directSetValue(100);
-        this->servoGpioHorizontal.moveServo();
-        m_sc.warnDev("camera turn to the right");
+        // this->servoGpioHorizontal.setLastPwmValue();
+        // this->servoGpioHorizontal.directSetValue(100);
+        // this->servoGpioHorizontal.moveServo();
+        // m_sc.warnDev("camera turn to the right");
 
     } else if(cam_msg.data == 1) { //start
-        this->servoGpioHorizontal.directSetValue(this->servoGpioHorizontal.getLastPwmValue()); //get default if it's frist time
-        this->servoGpioHorizontal.moveServo();
-        m_sc.warnDev("camera moved to the default/last position");
+        // this->servoGpioHorizontal.directSetValue(this->servoGpioHorizontal.getLastPwmValue()); //get default if it's frist time
+        // this->servoGpioHorizontal.moveServo();
+        // m_sc.warnDev("camera moved to the default/last position");
     }
 }
