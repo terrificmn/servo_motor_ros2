@@ -15,6 +15,9 @@
   <depend>pan_tilt_interfaces</depend>
   <depend>ament_index_cpp</depend>
 
+  <exec_depend>rosbridge_server</exec_depend>
+  <exec_depend>camera_pub_cpp_ros2</exec_depend>
+
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
 
