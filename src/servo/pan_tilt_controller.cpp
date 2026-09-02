@@ -37,6 +37,11 @@ PanTiltController::PanTiltController(): Node("pan_tilt_controller"),
         std::bind(&PanTiltController::cameraStatusCb, this, std::placeholders::_1),
         sub_opts);
 
+    // Publisher to signal camera node (REQUEST_TO_STOP=0, REQUEST_TO_START=1, NOW_IN_CONTROLL=2)
+    // Topic name `camera_trigger` matches pub_cam_trigger intent; change to `camera_status`
+    // if camera_pub_cpp_ros2 subscribes there instead.
+    this->pub_cam_trigger = this->create_publisher<std_msgs::msg::Int16>("camera_trigger", 10);
+
     // Note: rclcpp_action::create_server group param isolates action callbacks from subs
     action_server_ = rclcpp_action::create_server<PanTilt>(
         this,
@@ -65,20 +70,36 @@ rclcpp_action::CancelResponse PanTiltController::handleCancel(const std::shared_
 }
 
 void PanTiltController::handleAccepted(const std::shared_ptr<rclcpp_action::ServerGoalHandle<PanTilt>> goal_handle) {
-    std::lock_guard<std::mutex> lock(action_mutex_);
+    {
+        std::lock_guard<std::mutex> lock(action_mutex_);
+        // A new goal arriving means the old one is superseded (preempted).
+        // rclcpp_action does NOT auto-abort the previous goal for you - do it explicitly.
+        if (this->active_goal_ && this->active_goal_->is_active()) {
+            auto result = std::make_shared<PanTilt::Result>();
+            result->final_pan_angle = servo_params_->m_pan_angle;
+            result->final_tilt_angle = servo_params_->m_tilt_angle;
+            result->stop_reason = "preempted";
+            this->active_goal_->abort(result);
+        }
 
-    // A new goal arriving means the old one is superseded (preempted).
-    // rclcpp_action does NOT auto-abort the previous goal for you - do it explicitly.
-    if (this->active_goal_ && this->active_goal_->is_active()) {
-        auto result = std::make_shared<PanTilt::Result>();
-        result->final_pan_angle = servo_params_->m_pan_angle;
-        result->final_tilt_angle = servo_params_->m_tilt_angle;
-        result->stop_reason = "preempted";
-        this->active_goal_->abort(result);
+        this->active_goal_ = goal_handle;
+        this->last_goal_time_ = this->now();
+    } // release action_mutex_ before publishing to avoid holding lock during RMW
+
+    // Publish NOW_IN_CONTROLL (2) to camera node when action is accepted.
+    // Publisher is thread-safe; guard against nullptr if initialization failed.
+    if(this->pub_cam_trigger) {
+        std_msgs::msg::Int16 msg;
+        ///FYI: REQUEST_TO_STOP=0, REQUEST_TO_START=1, NOW_IN_CONTROLL=2 defined in the camera_pub_cpp_ros2 node
+        ///FYI: Here only publishing to request NOW_IN_CONTROLL for camera Not servo motor.
+        ///currently, there is no feedback for the camera. camera_status is separately treated.
+        /// There is a cameraStatusCb function which is almost not used. This node does nothing with camera status.
+        msg.data = 2;
+        this->pub_cam_trigger->publish(msg);
+        RCLCPP_INFO(this->get_logger(), "published camera_trigger NOW_IN_CONTROLL (2) on goal accepted");
+    } else {
+        RCLCPP_ERROR(this->get_logger(), "pub_cam_trigger is null - publisher not initialized, cannot publish NOW_IN_CONTROLL");
     }
-
-    this->active_goal_ = goal_handle;
-    this->last_goal_time_ = this->now();
 
     // Kick off (or restart) the control loop thread for this goal
     std::thread{std::bind(&PanTiltController::executeLoop, this, goal_handle)}.detach();
@@ -258,7 +279,7 @@ void PanTiltController::cameraStatusCb(const std_msgs::msg::Int16 & cam_msg) {
         //// this->servoGpioHorizontal.moveServo();
         // m_sc.info("camera status: (0) stopped");
 
-    } else if(cam_msg.data == 1) { //start
+    } else if(cam_msg.data == 1) { //start (active)
         //// this->servoGpioHorizontal.directSetValue(this->servoGpioHorizontal.getLastPwmValue()); //get default if it's frist time
         //// this->servoGpioHorizontal.moveServo();
         //// m_sc.warnDev("camera moved to the default/last position");

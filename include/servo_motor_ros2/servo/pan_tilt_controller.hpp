@@ -59,6 +59,7 @@ private:
     // Legacy subscriptions
     rclcpp::Subscription<std_msgs::msg::Int16MultiArray>::SharedPtr sub_servo_controll;
     rclcpp::Subscription<std_msgs::msg::Int16>::SharedPtr sub_cam_status;
+    rclcpp::Publisher<std_msgs::msg::Int16>::SharedPtr pub_cam_trigger;
 
     // Callback groups for MultiThreadedExecutor
     rclcpp::CallbackGroup::SharedPtr cbg_subs_;
