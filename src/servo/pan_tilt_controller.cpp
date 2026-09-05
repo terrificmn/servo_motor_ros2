@@ -12,12 +12,16 @@ PanTiltController::PanTiltController(): Node("pan_tilt_controller"),
 
     // Initialize hardware to params (consistent with original ServoParams intent)
     if (servo_params_->m_horizontal_init_pwm_value != 0) {
+        /// move init postion
         servoGpioHorizontal.directSetValue(servo_params_->m_horizontal_init_pwm_value);
         servoGpioHorizontal.moveServo();
+        m_sc.info("pwmWrite:", servo_params_->m_horizontal_init_pwm_value, "for the first time.");
     }
     if (servo_params_->m_vertical_init_pwm_value != 0) {
+        /// move init postion
         servoGpioVertical.directSetValue(servo_params_->m_vertical_init_pwm_value);
         servoGpioVertical.moveServo();
+        m_sc.info("pwmWrite:", servo_params_->m_vertical_init_pwm_value, "for the first time.");
     }
 
     // Callback groups for MultiThreadedExecutor: isolate subs vs action

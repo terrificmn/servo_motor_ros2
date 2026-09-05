@@ -8,6 +8,7 @@ class ServoParams {
 public:
     explicit ServoParams(rclcpp::Node & node);
 
+public:
     // servo init pwm (from original ServoParams)
     int m_vertical_init_pwm_value{0};
     int m_horizontal_init_pwm_value{0};

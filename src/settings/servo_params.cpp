@@ -17,9 +17,18 @@ ServoParams::ServoParams(rclcpp::Node & node) : node_(node) {
 
     m_vertical_init_pwm_value = node_.get_parameter("vertical_init_pwm_value").as_int();
     m_horizontal_init_pwm_value = node_.get_parameter("horizontal_init_pwm_value").as_int();
+    ///default check
+    if(m_vertical_init_pwm_value < 90 || m_vertical_init_pwm_value > 660) {
+        m_vertical_init_pwm_value = 330;
+        m_sc.warn("m_vertical_init_pwm_value has been changed to the default: 330");
+    }
+    if(m_horizontal_init_pwm_value < 90 || m_horizontal_init_pwm_value > 660) {
+        m_horizontal_init_pwm_value = 330;
+        m_sc.warn("m_horizontal_init_pwm_value has been changed to the default: 330");
+    }
+    
     m_pwm_min = node_.get_parameter("pwm_min").as_int();
     m_pwm_max = node_.get_parameter("pwm_max").as_int();
-    
     m_pan_min = node_.get_parameter("pan_min_deg").as_double();
     m_pan_max = node_.get_parameter("pan_max_deg").as_double();
     m_tilt_min = node_.get_parameter("tilt_min_deg").as_double();

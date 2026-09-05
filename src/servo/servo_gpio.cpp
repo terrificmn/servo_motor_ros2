@@ -9,7 +9,18 @@ ServoGpio::ServoGpio(int which_motor_) : m_which_motor(which_motor_) {
     }
 #ifndef SIMULATE_HARDWARE
     int setup_res = wiringPiSetupGpio();
-    if(setup_res == -1) {m_sc.error("WiringPi setup failed");}
+    if(setup_res == -1) {
+        m_sc.error("WiringPi setup failed");
+        return;
+    }
+    
+    pinMode(this->servo_pin_this, PWM_OUTPUT);
+    pwmSetMode(PWM_MODE_MS); // from wiringPi
+    pwmSetRange(2000);
+    pwmSetClock(192);
+    m_sc.good("wiringPiSetup pin:", servo_pin_this, " --- OK!");
+    m_sc.good("wiringPiSetup pwmSetMode/Range/Clock --- OK!");
+
 #else
     m_sc.info("motor:", which_motor_, "simulating ServoGpio init pin:", servo_pin_this);
 #endif
