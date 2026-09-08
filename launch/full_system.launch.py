@@ -25,6 +25,14 @@ def generate_launch_description():
         description='Delay between rosbridge startup retries'
     )
 
+    bridge_respawn_arg = DeclareLaunchArgument(
+        'respawn', default_value='true', description='Respawn rosbridge node on exit'
+    )
+
+    bridge_respawn_delay_arg = DeclareLaunchArgument(
+        'respawn_delay', default_value='2.0', description='Delay before respawning'
+    )    
+
     # --- rosbridge_server: rosbridge_websocket_launch.xml ---
     # Equivalent to: ros2 launch rosbridge_server rosbridge_websocket_launch.xml
     rosbridge_share = get_package_share_directory('rosbridge_server')
@@ -40,6 +48,8 @@ def generate_launch_description():
             'port': LaunchConfiguration('port'),
             'address': LaunchConfiguration('address'),
             'retry_startup_delay': LaunchConfiguration('retry_startup_delay'),
+            'respawn': LaunchConfiguration('respawn'),
+            'respawn_delay': LaunchConfiguration('respawn_delay'),
         }.items(),
     )
 
@@ -61,6 +71,8 @@ def generate_launch_description():
         port_arg,
         address_arg,
         delay_arg,
+        bridge_respawn_arg,
+        bridge_respawn_delay_arg,
         rosbridge_launch,
         camera_launch,
         servo_launch,
