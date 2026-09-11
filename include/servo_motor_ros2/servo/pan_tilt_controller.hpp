@@ -6,6 +6,7 @@
 #include <chrono>
 #include <algorithm>
 #include <thread>
+#include <atomic>
 
 #include <rclcpp/rclcpp.hpp>
 #include <rclcpp_action/rclcpp_action.hpp>
@@ -64,6 +65,9 @@ private:
     // Callback groups for MultiThreadedExecutor
     rclcpp::CallbackGroup::SharedPtr cbg_subs_;
     rclcpp::CallbackGroup::SharedPtr cbg_action_;
+
+    std::atomic<bool> camera_on_flag {false};
+    std::atomic<bool> camera_off_flag {false};
 
     StdCout m_sc;
 };

@@ -275,19 +275,28 @@ void PanTiltController::servoControlCb(const std_msgs::msg::Int16MultiArray & ms
 }
 
 void PanTiltController::cameraStatusCb(const std_msgs::msg::Int16 & cam_msg) {
-    std::lock_guard<std::mutex> lock(servo_mutex_);
     ///FYI: Here, just print some logs. Camera status will be used and monitored by web.
     if(cam_msg.data == 0) { // stopped or timeout
         //// this->servoGpioHorizontal.setLastPwmValue();
         //// this->servoGpioHorizontal.directSetValue(100);
         //// this->servoGpioHorizontal.moveServo();
         // m_sc.info("camera status: (0) stopped");
+        if(this->camera_off_flag.exchange(true) == false) {
+            this->writeServoPwm(-90.0, 0.0);
+            this->camera_on_flag = false;
+            m_sc.good("camera stopped. now it's moved to the last position:");
+        }
 
     } else if(cam_msg.data == 1) { //start (active)
         //// this->servoGpioHorizontal.directSetValue(this->servoGpioHorizontal.getLastPwmValue()); //get default if it's frist time
         //// this->servoGpioHorizontal.moveServo();
         //// m_sc.warnDev("camera moved to the default/last position");
         // m_sc.info("camera status: (1) received a start-call");
+        if(this->camera_on_flag.exchange(true) == false) {
+            this->writeServoPwm(0.0, 0.0);
+            this->camera_off_flag = false;
+            m_sc.good("camera started. Now it's moved to the start position:");
+        }
     
     } else if(cam_msg.data == 2) { //running
         // this->servoGpioHorizontal.directSetValue(this->servoGpioHorizontal.getLastPwmValue()); //get default if it's frist time
