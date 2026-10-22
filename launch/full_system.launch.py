@@ -31,7 +31,23 @@ def generate_launch_description():
 
     bridge_respawn_delay_arg = DeclareLaunchArgument(
         'respawn_delay', default_value='2.0', description='Delay before respawning'
-    )    
+    )
+
+    camera_respawn_arg = DeclareLaunchArgument(
+        'camera_respawn', default_value='true', description='Respawn camera node on exit'
+    )
+
+    camera_respawn_delay_arg = DeclareLaunchArgument(
+        'camera_respawn_delay', default_value='1.0', description='Delay before respawning camera node'
+    )
+
+    servo_respawn_arg = DeclareLaunchArgument(
+        'servo_respawn', default_value='true', description='Respawn pan-tilt node on exit'
+    )
+
+    servo_respawn_delay_arg = DeclareLaunchArgument(
+        'servo_respawn_delay', default_value='2.0', description='Delay before respawning pan-tilt node'
+    )
 
     # --- rosbridge_server: rosbridge_websocket_launch.xml ---
     # Equivalent to: ros2 launch rosbridge_server rosbridge_websocket_launch.xml
@@ -57,14 +73,22 @@ def generate_launch_description():
     camera_share = get_package_share_directory('camera_pub_cpp_ros2')
     camera_launch_path = os.path.join(camera_share, 'launch', 'camera_launch.py')
     camera_launch = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(camera_launch_path)
+        PythonLaunchDescriptionSource(camera_launch_path),
+        launch_arguments={
+            'respawn': LaunchConfiguration('camera_respawn'),
+            'respawn_delay': LaunchConfiguration('camera_respawn_delay'),
+        }.items(),
     )
 
     # --- servo_motor_ros2: pan_tilt_servo.launch.py (self) ---
     servo_share = get_package_share_directory('servo_motor_ros2')
     servo_launch_path = os.path.join(servo_share, 'launch', 'pan_tilt_servo.launch.py')
     servo_launch = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(servo_launch_path)
+        PythonLaunchDescriptionSource(servo_launch_path),
+        launch_arguments={
+            'respawn': LaunchConfiguration('servo_respawn'),
+            'respawn_delay': LaunchConfiguration('servo_respawn_delay'),
+        }.items(),
     )
 
     return LaunchDescription([
@@ -73,6 +97,10 @@ def generate_launch_description():
         delay_arg,
         bridge_respawn_arg,
         bridge_respawn_delay_arg,
+        camera_respawn_arg,
+        camera_respawn_delay_arg,
+        servo_respawn_arg,
+        servo_respawn_delay_arg,
         rosbridge_launch,
         camera_launch,
         servo_launch,
